@@ -1,0 +1,11 @@
+# Tài liệu làm việc cục bộ
+/docs/
+/SPEC-QuanLyBaiGiuXe.md
+AGENTS.md
+
+# Visual Studio và .NET
+.vs/
+bin/
+obj/
+*.user
+*.suo
