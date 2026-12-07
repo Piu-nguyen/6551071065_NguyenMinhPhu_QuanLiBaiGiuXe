@@ -13,6 +13,13 @@
 
 ## Chạy trên Windows
 
+### Visual Studio 2026
+
+1. Chọn **Open a project or solution** và mở [QuanLyBaiGiuXe.slnx](QuanLyBaiGiuXe.slnx) ở thư mục gốc.
+2. Nhấn **F5** để chạy có gỡ lỗi hoặc **Ctrl+F5** để chạy trực tiếp. Ứng dụng mở form **Xe đang gửi**.
+
+### PowerShell
+
 Cài .NET 10 SDK, mở PowerShell tại thư mục gốc của bản clone rồi chạy:
 
 ```powershell
@@ -20,7 +27,7 @@ dotnet build src/QuanLyBaiGiuXe
 dotnet run --project src/QuanLyBaiGiuXe
 ```
 
-Tại **Xe đang gửi**, chọn loại xe để kiểm tra ô biển số. Bấm **Xem lịch sử**, kiểm tra ngày và tổng tiền rồi bấm **Đóng** để quay lại.
+Tại **Xe đang gửi**, chọn loại xe để kiểm tra ô biển số. Chọn tab **Lịch sử xe ra** để xem ngày và tổng tiền. Chọn lại **Xe đang gửi** để tiếp tục với biển số, từ khóa và dòng đã chọn.
 
 ## Mock và sản phẩm nộp
 

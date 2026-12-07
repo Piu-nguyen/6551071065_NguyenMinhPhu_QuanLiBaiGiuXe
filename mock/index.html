@@ -8,13 +8,18 @@
 </head>
 <body>
 <main>
+  <nav aria-label="Màn hình">
+    <a href="#current">Xe đang gửi</a>
+    <a href="#history">Lịch sử xe ra</a>
+  </nav>
+  <section id="current">
   <h1>Xe đang gửi</h1>
   <div class="bar">
     <label>Loại xe<select id="vehicle"><option>Xe đạp</option><option>Xe máy</option><option>Ô tô</option></select></label>
     <label>Biển số<input id="plate" disabled></label>
     <button disabled>Ghi xe vào</button>
   </div>
-  <label class="search">Tìm theo mã vé hoặc biển số<input type="search"></label>
+  <div class="bar search"><label>Tìm theo mã vé hoặc biển số<input type="search"></label><strong>Tổng số xe trong bãi: 2</strong><button id="release" disabled>Cho xe ra</button></div>
   <div class="scroll"><table>
     <thead><tr><th>Mã vé</th><th>Loại xe</th><th>Biển số</th><th>Giờ vào</th></tr></thead>
     <tbody>
@@ -22,15 +27,36 @@
       <tr tabindex="0"><td>V0003</td><td>Xe máy</td><td>59A1-123.45</td><td>08:10</td></tr>
     </tbody>
   </table></div>
-  <footer><strong>Tổng số xe trong bãi: 2</strong><button id="release" disabled>Cho xe ra</button><a href="lich-su.html">Xem lịch sử</a></footer>
+  </section>
+  <section id="history" hidden>
+  <h1>Lịch sử xe ra</h1>
+  <label>Ngày trả xe<input type="date" id="day"></label>
+  <div class="scroll"><table>
+    <thead><tr><th>Mã vé</th><th>Loại xe</th><th>Biển số</th><th>Giờ vào</th><th>Giờ ra</th><th>Phí đã thu</th></tr></thead>
+    <tbody><tr><td>V0001</td><td>Xe đạp</td><td></td><td>07:00</td><td>08:00</td><td>2.000 đồng</td></tr></tbody>
+  </table></div>
+  <footer><strong>Số lượt: 1 · Tổng tiền: 2.000 đồng</strong></footer>
+  </section>
   <script>
+    function switchPage() {
+      const active = location.hash === '#history' ? 'history' : 'current';
+      for (const section of document.querySelectorAll('section')) section.hidden = section.id !== active;
+      for (const link of document.querySelectorAll('nav a')) {
+        link.setAttribute('aria-current', link.hash === '#' + active ? 'page' : 'false');
+      }
+    }
+    window.addEventListener('hashchange', switchPage);
+    switchPage();
+    const today = new Date();
+    today.setMinutes(today.getMinutes() - today.getTimezoneOffset());
+    document.querySelector('#day').value = today.toISOString().slice(0, 10);
     const vehicle = document.querySelector('#vehicle');
     const plate = document.querySelector('#plate');
     vehicle.onchange = () => {
       plate.disabled = vehicle.selectedIndex === 0;
       if (plate.disabled) plate.value = '';
     };
-    const rows = document.querySelectorAll('tbody tr');
+    const rows = document.querySelectorAll('#current tbody tr');
     for (const row of rows) {
       row.onfocus = () => {
         for (const item of rows) item.setAttribute('aria-selected', String(item === row));

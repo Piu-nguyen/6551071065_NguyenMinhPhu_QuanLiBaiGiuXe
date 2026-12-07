@@ -2,9 +2,10 @@ namespace QuanLyBaiGiuXe;
 
 internal class ParkingForm : Form
 {
-    protected readonly TableLayoutPanel LayoutRows = new()
+    protected readonly Panel Viewport = new() { Dock = DockStyle.Fill, AutoScroll = true };
+    private readonly TableLayoutPanel LayoutRows = new()
     {
-        Dock = DockStyle.Fill,
+        Dock = DockStyle.Top, AutoSize = true, AutoSizeMode = AutoSizeMode.GrowAndShrink,
         ColumnCount = 1,
         Padding = new Padding(20)
     };
@@ -14,11 +15,13 @@ internal class ParkingForm : Form
         Text = title;
         StartPosition = FormStartPosition.CenterScreen;
         ClientSize = new Size(900, 520);
-        MinimumSize = new Size(760, 420);
+        AutoScaleDimensions = new SizeF(96, 96);
         AutoScaleMode = AutoScaleMode.Dpi;
         BackColor = Color.White;
         LayoutRows.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100));
-        Controls.Add(LayoutRows);
+        Viewport.Controls.Add(LayoutRows);
+        Controls.Add(Viewport);
+        Viewport.ClientSizeChanged += (_, _) => LayoutRows.MinimumSize = new Size(0, Viewport.ClientSize.Height);
         AddRow(new Label
         {
             Text = title,
@@ -39,8 +42,38 @@ internal class ParkingForm : Form
     protected static FlowLayoutPanel Toolbar(params Control[] controls)
     {
         var panel = new FlowLayoutPanel { AutoSize = true, Dock = DockStyle.Fill, WrapContents = true };
+        foreach (Control control in controls)
+        {
+            control.Anchor = AnchorStyles.Bottom | AnchorStyles.Left;
+            control.Margin = new Padding(0, 0, 12, 10);
+        }
         panel.Controls.AddRange(controls);
         return panel;
+    }
+
+    protected static Control Field(string label, Control input)
+    {
+        var group = new FlowLayoutPanel
+        {
+            AutoSize = true, AutoSizeMode = AutoSizeMode.GrowAndShrink,
+            FlowDirection = FlowDirection.TopDown, WrapContents = false
+        };
+        group.Controls.Add(Caption(label));
+        group.Controls.Add(input);
+        return group;
+    }
+
+    protected static Button ActionButton(string text)
+    {
+        var button = new Button
+        {
+            Text = text, AutoSize = true, Padding = new Padding(8, 2, 8, 2), Enabled = false
+        };
+        void SizeForMonitor(object? sender, EventArgs args) =>
+            button.MinimumSize = button.LogicalToDeviceUnits(new Size(112, 40));
+        button.HandleCreated += SizeForMonitor;
+        button.DpiChangedAfterParent += SizeForMonitor;
+        return button;
     }
 
     protected static Label Caption(string text) => new()
@@ -56,11 +89,23 @@ internal class ParkingForm : Form
             AllowUserToAddRows = false, AllowUserToDeleteRows = false,
             SelectionMode = DataGridViewSelectionMode.FullRowSelect,
             AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.Fill,
+            MinimumSize = new Size(0, 160), BorderStyle = BorderStyle.None,
+            EnableHeadersVisualStyles = false, CellBorderStyle = DataGridViewCellBorderStyle.SingleHorizontal,
+            ColumnHeadersBorderStyle = DataGridViewHeaderBorderStyle.None,
+            AutoSizeRowsMode = DataGridViewAutoSizeRowsMode.AllCells,
+            ColumnHeadersHeightSizeMode = DataGridViewColumnHeadersHeightSizeMode.AutoSize,
             RowHeadersVisible = false, BackgroundColor = Color.White,
             AccessibleName = "Danh sách lượt gửi"
         };
+        grid.ColumnHeadersDefaultCellStyle.BackColor = Color.FromArgb(229, 239, 237);
+        grid.ColumnHeadersDefaultCellStyle.WrapMode = DataGridViewTriState.False;
+        grid.ColumnHeadersDefaultCellStyle.Padding = new Padding(8);
+        grid.DefaultCellStyle.Padding = new Padding(8);
+        grid.DefaultCellStyle.SelectionBackColor = Color.FromArgb(214, 238, 238);
+        grid.DefaultCellStyle.SelectionForeColor = Color.FromArgb(25, 53, 55);
+        grid.GridColor = Color.FromArgb(211, 221, 221);
         foreach (string header in headers)
-            grid.Columns.Add(new DataGridViewTextBoxColumn { HeaderText = header });
+            grid.Columns.Add(new DataGridViewTextBoxColumn { HeaderText = header, MinimumWidth = grid.LogicalToDeviceUnits(100) });
         return grid;
     }
 }
