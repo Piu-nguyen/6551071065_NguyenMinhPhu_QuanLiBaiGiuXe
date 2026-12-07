@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Lịch sử xe ra · Quản lý bãi giữ xe</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main>
+  <h1>Lịch sử xe ra</h1>
+  <label>Ngày trả xe<input type="date" id="day"></label>
+  <div class="scroll"><table>
+    <thead><tr><th>Mã vé</th><th>Loại xe</th><th>Biển số</th><th>Giờ vào</th><th>Giờ ra</th><th>Phí đã thu</th></tr></thead>
+    <tbody><tr><td>V0001</td><td>Xe đạp</td><td></td><td>07:00</td><td>08:00</td><td>2.000 đồng</td></tr></tbody>
+  </table></div>
+  <footer><strong>Số lượt: 1 · Tổng tiền: 2.000 đồng</strong><a href="index.html">Đóng</a></footer>
+  <script>
+    const today = new Date();
+    today.setMinutes(today.getMinutes() - today.getTimezoneOffset());
+    document.querySelector('#day').value = today.toISOString().slice(0, 10);
+  </script>
+</main>
+</body>
+</html>

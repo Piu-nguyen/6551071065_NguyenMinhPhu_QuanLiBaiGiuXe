@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Xe đang gửi · Quản lý bãi giữ xe</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main>
+  <h1>Xe đang gửi</h1>
+  <div class="bar">
+    <label>Loại xe<select id="vehicle"><option>Xe đạp</option><option>Xe máy</option><option>Ô tô</option></select></label>
+    <label>Biển số<input id="plate" disabled></label>
+    <button disabled>Ghi xe vào</button>
+  </div>
+  <label class="search">Tìm theo mã vé hoặc biển số<input type="search"></label>
+  <div class="scroll"><table>
+    <thead><tr><th>Mã vé</th><th>Loại xe</th><th>Biển số</th><th>Giờ vào</th></tr></thead>
+    <tbody>
+      <tr tabindex="0"><td>V0002</td><td>Xe đạp</td><td></td><td>07:45</td></tr>
+      <tr tabindex="0"><td>V0003</td><td>Xe máy</td><td>59A1-123.45</td><td>08:10</td></tr>
+    </tbody>
+  </table></div>
+  <footer><strong>Tổng số xe trong bãi: 2</strong><button id="release" disabled>Cho xe ra</button><a href="lich-su.html">Xem lịch sử</a></footer>
+  <script>
+    const vehicle = document.querySelector('#vehicle');
+    const plate = document.querySelector('#plate');
+    vehicle.onchange = () => {
+      plate.disabled = vehicle.selectedIndex === 0;
+      if (plate.disabled) plate.value = '';
+    };
+    const rows = document.querySelectorAll('tbody tr');
+    for (const row of rows) {
+      row.onfocus = () => {
+        for (const item of rows) item.setAttribute('aria-selected', String(item === row));
+        document.querySelector('#release').disabled = false;
+      };
+    }
+  </script>
+</main>
+</body>
+</html>
