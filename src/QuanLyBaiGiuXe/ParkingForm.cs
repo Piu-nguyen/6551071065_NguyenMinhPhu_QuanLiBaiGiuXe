@@ -105,7 +105,29 @@ internal class ParkingForm : Form
         grid.DefaultCellStyle.SelectionForeColor = Color.FromArgb(25, 53, 55);
         grid.GridColor = Color.FromArgb(211, 221, 221);
         foreach (string header in headers)
-            grid.Columns.Add(new DataGridViewTextBoxColumn { HeaderText = header, MinimumWidth = grid.LogicalToDeviceUnits(100) });
+        {
+            bool time = header is "Giờ vào" or "Giờ ra";
+            var column = new DataGridViewTextBoxColumn
+            {
+                HeaderText = header, SortMode = DataGridViewColumnSortMode.NotSortable,
+                MinimumWidth = grid.LogicalToDeviceUnits(time ? 175 : 120)
+            };
+            if (time)
+                column.DefaultCellStyle.Format = "dd/MM/yyyy HH:mm";
+            grid.Columns.Add(column);
+        }
+        void FitColumns(object? sender, EventArgs args)
+        {
+            foreach (DataGridViewColumn column in grid.Columns)
+                column.MinimumWidth = grid.LogicalToDeviceUnits(column.HeaderText switch
+                {
+                    "Giờ vào" or "Giờ ra" => 180,
+                    "Biển số" or "Phí đã thu" => 145,
+                    _ => 110
+                });
+        }
+        grid.HandleCreated += FitColumns;
+        grid.DpiChangedAfterParent += FitColumns;
         return grid;
     }
 }

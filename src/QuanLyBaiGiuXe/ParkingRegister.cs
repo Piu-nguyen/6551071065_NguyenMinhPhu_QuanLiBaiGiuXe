@@ -41,6 +41,41 @@ internal sealed class ParkingRegister
         }
     }
 
+    private IEnumerable<ParkingVisit> Active => visits.Where(v => v.GioRa is null);
+    public int ActiveCount => Active.Count();
+
+    private static string Normalize(string? value) =>
+        new string((value ?? "").Where(c => !char.IsWhiteSpace(c) && c is not ('.' or '-')).ToArray())
+            .ToUpperInvariant();
+
+    public IEnumerable<ParkingVisit> Search(string keyword)
+    {
+        string query = Normalize(keyword);
+        return Active.Where(v => v.MaVe.Contains(query) || Normalize(v.BienSo).Contains(query));
+    }
+
+    public ParkingVisit Receive(string vehicle, string plate)
+    {
+        if (vehicle is not (Bicycle or Motorcycle or Car))
+            throw new InvalidOperationException("Vui lòng chọn loại xe.");
+        if (vehicle != Bicycle)
+        {
+            string key = Normalize(plate);
+            if (key.Length == 0)
+                throw new InvalidOperationException("Vui lòng nhập biển số cho xe máy hoặc ô tô.");
+            if (Active.Any(v => Normalize(v.BienSo) == key))
+                throw new InvalidOperationException("Biển số này đang có trong bãi. Vui lòng kiểm tra lại.");
+        }
+
+        int last = visits.Count == 0 ? 0 : visits.Max(v => int.Parse(v.MaVe.AsSpan(1)));
+        if (last == int.MaxValue)
+            throw new InvalidOperationException("Đã hết số thứ tự vé.");
+        var visit = new ParkingVisit(Guid.NewGuid(), $"V{last + 1:D4}", vehicle,
+            vehicle == Bicycle ? null : plate.Trim().ToUpperInvariant(), DateTime.Now);
+        Save([.. visits, visit]);
+        return visit;
+    }
+
     private void Save(List<ParkingVisit> updated)
     {
         Directory.CreateDirectory(Path.GetDirectoryName(path)!);

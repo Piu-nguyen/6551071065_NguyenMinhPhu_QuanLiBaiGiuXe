@@ -5,7 +5,7 @@ internal sealed class CurrentVehiclesForm : ParkingForm
     public CurrentVehiclesForm(ParkingRegister register) : base("Xe đang gửi")
     {
         var vehicle = new ComboBox { DropDownStyle = ComboBoxStyle.DropDownList, AccessibleName = "Loại xe" };
-        vehicle.Items.AddRange(["Xe đạp", "Xe máy", "Ô tô"]);
+        vehicle.Items.AddRange([ParkingRegister.Bicycle, ParkingRegister.Motorcycle, ParkingRegister.Car]);
         var plate = new TextBox { Width = 165, AccessibleName = "Biển số" };
         vehicle.SelectedIndexChanged += (_, _) =>
         {
@@ -23,8 +23,47 @@ internal sealed class CurrentVehiclesForm : ParkingForm
         var release = ActionButton("Cho xe ra");
         grid.SelectionChanged += (_, _) => release.Enabled = grid.SelectedRows.Count > 0;
 
-        AddRow(Toolbar(Field(searchLabel, search), Caption("Tổng số xe trong bãi: 0"), release));
+        var total = Caption("");
+        AddRow(Toolbar(Field(searchLabel, search), total, release));
         AddRow(grid, fill: true);
+
+        void RefreshVehicles()
+        {
+            grid.Rows.Clear();
+            foreach (var visit in register.Search(search.Text))
+            {
+                int index = grid.Rows.Add(visit.MaVe, visit.LoaiXe, visit.BienSo ?? "", visit.GioVao);
+                grid.Rows[index].Tag = visit;
+            }
+            grid.CurrentCell = null;
+            total.Text = $"Tổng số xe trong bãi: {register.ActiveCount}";
+        }
+        Shown += (_, _) => RefreshVehicles();
+        search.TextChanged += (_, _) => RefreshVehicles();
+        receive.Enabled = true;
+        receive.Click += (_, _) =>
+        {
+            ParkingVisit visit;
+            try
+            {
+                visit = register.Receive(vehicle.Text, plate.Text);
+            }
+            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or InvalidOperationException)
+            {
+                ShowError(ex);
+                plate.Focus();
+                plate.SelectAll();
+                return;
+            }
+            plate.Clear();
+            if (search.TextLength == 0)
+                RefreshVehicles();
+            else
+                search.Clear();
+            grid.FirstDisplayedScrollingRowIndex = grid.Rows.Count - 1;
+            MessageBox.Show(this, $"Mã vé vừa cấp: {visit.MaVe}", "Đã ghi xe vào",
+                MessageBoxButtons.OK, MessageBoxIcon.Information);
+        };
 
         MinimumSize = new Size(620, 420);
         var history = new HistoryForm(register);
@@ -56,6 +95,12 @@ internal sealed class CurrentVehiclesForm : ParkingForm
         nav.TabIndex = 0;
         body.TabIndex = 1;
         Text = "Quản lý bãi giữ xe";
+    }
+
+    private void ShowError(Exception ex)
+    {
+        string message = ex is InvalidOperationException ? ex.Message : $"Không thể lưu dữ liệu.\n{ex.Message}";
+        MessageBox.Show(this, message, "Chưa ghi nhận thay đổi", MessageBoxButtons.OK, MessageBoxIcon.Warning);
     }
 
     private static RadioButton NavigationTab(string text) => new()
