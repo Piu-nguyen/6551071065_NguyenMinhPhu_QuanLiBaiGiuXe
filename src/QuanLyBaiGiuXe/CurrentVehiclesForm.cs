@@ -65,6 +65,31 @@ internal sealed class CurrentVehiclesForm : ParkingForm
                 MessageBoxButtons.OK, MessageBoxIcon.Information);
         };
 
+        release.Click += (_, _) =>
+        {
+            if (grid.SelectedRows.Count != 1 || grid.SelectedRows[0].Tag is not ParkingVisit visit)
+                return;
+
+            string details = $"Mã vé: {visit.MaVe}\nLoại xe: {visit.LoaiXe}\n"
+                + (visit.BienSo is null ? "" : $"Biển số: {visit.BienSo}\n")
+                + $"Giờ vào: {visit.GioVao:dd/MM/yyyy HH:mm}\n"
+                + $"Phí: {Money(ParkingRegister.Fee(visit.LoaiXe))}\n\nXác nhận thu phí và cho xe ra?";
+            if (MessageBox.Show(this, details, "Cho xe ra", MessageBoxButtons.OKCancel,
+                MessageBoxIcon.Question, MessageBoxDefaultButton.Button2) != DialogResult.OK)
+                return;
+
+            try
+            {
+                register.Release(visit.Id);
+            }
+            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or InvalidOperationException)
+            {
+                ShowError(ex);
+                return;
+            }
+            RefreshVehicles();
+        };
+
         MinimumSize = new Size(620, 420);
         var history = new HistoryForm(register);
         var body = new Panel { Dock = DockStyle.Fill };

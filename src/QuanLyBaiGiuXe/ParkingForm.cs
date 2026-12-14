@@ -76,6 +76,9 @@ internal class ParkingForm : Form
         return button;
     }
 
+    protected static string Money(decimal amount) =>
+        amount.ToString("N0", System.Globalization.CultureInfo.GetCultureInfo("vi-VN")) + " đồng";
+
     protected static Label Caption(string text) => new()
     {
         Text = text, AutoSize = true, Anchor = AnchorStyles.Left
@@ -109,8 +112,7 @@ internal class ParkingForm : Form
             bool time = header is "Giờ vào" or "Giờ ra";
             var column = new DataGridViewTextBoxColumn
             {
-                HeaderText = header, SortMode = DataGridViewColumnSortMode.NotSortable,
-                MinimumWidth = grid.LogicalToDeviceUnits(time ? 175 : 120)
+                HeaderText = header, SortMode = DataGridViewColumnSortMode.NotSortable
             };
             if (time)
                 column.DefaultCellStyle.Format = "dd/MM/yyyy HH:mm";

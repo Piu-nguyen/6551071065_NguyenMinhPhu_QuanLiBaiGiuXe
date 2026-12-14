@@ -76,6 +76,29 @@ internal sealed class ParkingRegister
         return visit;
     }
 
+    public static decimal Fee(string vehicle) => vehicle switch
+    {
+        Bicycle => 2_000m,
+        Motorcycle => 5_000m,
+        Car => 20_000m,
+        _ => throw new InvalidOperationException("Loại xe không hợp lệ.")
+    };
+
+    public void Release(Guid id)
+    {
+        int index = visits.FindIndex(v => v.Id == id && v.GioRa is null);
+        if (index < 0)
+            throw new InvalidOperationException("Vé không còn trong danh sách xe đang gửi.");
+
+        var visit = visits[index];
+        List<ParkingVisit> updated = [.. visits];
+        updated[index] = visit with { GioRa = DateTime.Now, PhiDaThu = Fee(visit.LoaiXe) };
+        Save(updated);
+    }
+
+    public IEnumerable<ParkingVisit> History(DateTime day) =>
+        visits.Where(v => v.GioRa?.Date == day.Date).OrderByDescending(v => v.GioRa);
+
     private void Save(List<ParkingVisit> updated)
     {
         Directory.CreateDirectory(Path.GetDirectoryName(path)!);

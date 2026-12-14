@@ -2,9 +2,9 @@
 
 **Nguyễn Minh Phú · MSSV 6551071065**
 
-Ứng dụng C# WinForms cho nhân viên quầy giữ xe đạp, xe máy và ô tô. Phiên bản Buổi 1 gồm hai form và điều hướng. Buổi 2 bổ sung bốn chức năng dùng chung dữ liệu JSON.
+Ứng dụng C# WinForms cho nhân viên quầy giữ xe đạp, xe máy và ô tô. Hai màn hình dùng chung dữ liệu tại `%LocalAppData%\QuanLyBaiGiuXe\luot-gui-xe.json`. Ứng dụng tạo tệp khi ghi lượt đầu tiên và đọc lại khi khởi động.
 
-| Chức năng dự kiến | Mục đích |
+| Chức năng | Mục đích |
 |---|---|
 | Nhận xe | Cấp vé cho từng lượt gửi và kiểm tra biển số. |
 | Tìm xe | Tìm theo mã vé hoặc biển số trong danh sách xe đang gửi. |
@@ -27,7 +27,9 @@ dotnet build src/QuanLyBaiGiuXe
 dotnet run --project src/QuanLyBaiGiuXe
 ```
 
-Tại **Xe đang gửi**, chọn loại xe để kiểm tra ô biển số. Chọn tab **Lịch sử xe ra** để xem ngày và tổng tiền. Chọn lại **Xe đang gửi** để tiếp tục với biển số, từ khóa và dòng đã chọn.
+Tại **Xe đang gửi**, chọn loại xe, nhập biển số nếu là xe máy hoặc ô tô rồi bấm **Ghi xe vào**. Ghi mã vé vừa cấp cho khách. Khi khách lấy xe, tìm một phần mã vé hoặc biển số, chọn đúng dòng và bấm **Cho xe ra**. Đối chiếu thông tin trước khi xác nhận.
+
+Phí mỗi lượt là 2.000 đồng cho xe đạp, 5.000 đồng cho xe máy và 20.000 đồng cho ô tô, kể cả qua đêm. Chọn ngày trong **Lịch sử xe ra** để xem số lượt và tổng tiền theo ngày trả.
 
 ## Mock và sản phẩm nộp
 
