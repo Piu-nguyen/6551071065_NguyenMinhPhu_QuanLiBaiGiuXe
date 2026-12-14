@@ -1,0 +1,61 @@
+using System.Text.Json;
+
+namespace QuanLyBaiGiuXe;
+
+internal sealed class ParkingRegister
+{
+    public const string Bicycle = "Xe đạp";
+    public const string Motorcycle = "Xe máy";
+    public const string Car = "Ô tô";
+    private readonly string path;
+    private List<ParkingVisit> visits;
+
+    public ParkingRegister(string path)
+    {
+        this.path = path;
+        try
+        {
+            using var input = File.OpenRead(path);
+            visits = JsonSerializer.Deserialize<List<ParkingVisit>>(input)
+                ?? throw new JsonException("Danh sách lượt gửi không hợp lệ.");
+            var ids = new HashSet<Guid>();
+            var numbers = new HashSet<int>();
+            foreach (var visit in visits)
+            {
+                if (visit is null || visit.Id == Guid.Empty || !ids.Add(visit.Id)
+                    || visit.MaVe is not ['V', ..] || !int.TryParse(visit.MaVe.AsSpan(1), out int number)
+                    || number <= 0 || visit.MaVe != $"V{number:D4}" || !numbers.Add(number)
+                    || visit.LoaiXe is not (Bicycle or Motorcycle or Car)
+                    || (visit.LoaiXe != Bicycle && string.IsNullOrWhiteSpace(visit.BienSo))
+                    || visit.GioVao == default || visit.GioRa.HasValue != visit.PhiDaThu.HasValue)
+                    throw new JsonException("Dữ liệu vé bị thiếu, trùng hoặc sai định dạng.");
+            }
+        }
+        catch (FileNotFoundException)
+        {
+            visits = [];
+        }
+        catch (DirectoryNotFoundException)
+        {
+            visits = [];
+        }
+    }
+
+    private void Save(List<ParkingVisit> updated)
+    {
+        Directory.CreateDirectory(Path.GetDirectoryName(path)!);
+        string temporary = path + ".tmp";
+        try
+        {
+            using (var output = File.Create(temporary))
+                JsonSerializer.Serialize(output, updated);
+            File.Move(temporary, path, overwrite: true);
+            visits = updated;
+        }
+        catch
+        {
+            File.Delete(temporary);
+            throw;
+        }
+    }
+}

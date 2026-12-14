@@ -2,7 +2,7 @@ namespace QuanLyBaiGiuXe;
 
 internal sealed class CurrentVehiclesForm : ParkingForm
 {
-    public CurrentVehiclesForm() : base("Xe đang gửi")
+    public CurrentVehiclesForm(ParkingRegister register) : base("Xe đang gửi")
     {
         var vehicle = new ComboBox { DropDownStyle = ComboBoxStyle.DropDownList, AccessibleName = "Loại xe" };
         vehicle.Items.AddRange(["Xe đạp", "Xe máy", "Ô tô"]);
@@ -27,7 +27,7 @@ internal sealed class CurrentVehiclesForm : ParkingForm
         AddRow(grid, fill: true);
 
         MinimumSize = new Size(620, 420);
-        var history = new HistoryForm();
+        var history = new HistoryForm(register);
         var body = new Panel { Dock = DockStyle.Fill };
         body.Controls.Add(history);
         body.Controls.Add(Viewport);

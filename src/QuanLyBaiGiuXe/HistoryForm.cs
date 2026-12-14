@@ -2,7 +2,7 @@ namespace QuanLyBaiGiuXe;
 
 internal sealed class HistoryForm : ParkingForm
 {
-    public HistoryForm() : base("Lịch sử xe ra")
+    public HistoryForm(ParkingRegister register) : base("Lịch sử xe ra")
     {
         TopLevel = false;
         FormBorderStyle = FormBorderStyle.None;
