@@ -10,4 +10,7 @@
     <ImplicitUsings>enable</ImplicitUsings>
   </PropertyGroup>
 
+  <ItemGroup>
+    <InternalsVisibleTo Include="QuanLyBaiGiuXe.Tests" />
+  </ItemGroup>
 </Project>
