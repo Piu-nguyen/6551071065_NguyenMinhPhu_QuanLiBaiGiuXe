@@ -2,6 +2,8 @@
 
 **Nguyễn Minh Phú · MSSV 6551071065**
 
+**[Xem video demo trên Google Drive](https://drive.google.com/file/d/1TJmuFgd2fSdcp5TIn3j0UJp5MFVpO_TH/view?usp=drivesdk)** · 3 phút 36 giây · Thuyết minh và chú thích tiếng Việt
+
 Ứng dụng C# WinForms cho nhân viên quầy giữ xe đạp, xe máy và ô tô. Hai màn hình dùng chung dữ liệu tại `%LocalAppData%\QuanLyBaiGiuXe\luot-gui-xe.json`. Ứng dụng tạo tệp khi ghi lượt đầu tiên và đọc lại khi khởi động.
 
 | Chức năng | Mục đích |
@@ -50,6 +52,6 @@ Compress-Archive -Path bin/publish/QuanLyBaiGiuXe.exe -DestinationPath bin/QuanL
 ## Mock và sản phẩm nộp
 
 - [Mã nguồn trên GitHub](https://github.com/Piu-nguyen/6551071065_NguyenMinhPhu_QuanLiBaiGiuXe)
-- [Video demo có chú thích tiếng Việt · 3 phút 36 giây](https://drive.google.com/file/d/1TJmuFgd2fSdcp5TIn3j0UJp5MFVpO_TH/view?usp=drivesdk)
+- [Video demo có thuyết minh tiếng Việt trên Google Drive](https://drive.google.com/file/d/1TJmuFgd2fSdcp5TIn3j0UJp5MFVpO_TH/view?usp=drivesdk)
 - [Bản phát hành Windows x64](https://github.com/Piu-nguyen/6551071065_NguyenMinhPhu_QuanLiBaiGiuXe/releases/tag/v1.0.0)
 - Mở [Xe đang gửi](mock/index.html) và [Lịch sử xe ra](mock/lich-su.html) bằng trình duyệt từ bản clone để xem giao diện với dữ liệu minh họa.
